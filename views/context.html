@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="pi-plugin-chrome" content="v2" />
+    <title>Context</title>
+    <link rel="stylesheet" href="context.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section class="card" id="overview">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="50" />
+            <circle class="ring-value" id="ringValue" cx="60" cy="60" r="50" />
+            <line class="ring-mark" id="ringMark" x1="60" y1="4" x2="60" y2="18" />
+          </svg>
+          <div class="ring-label">
+            <strong id="percent">–</strong>
+            <span id="percentCaption"></span>
+          </div>
+        </div>
+        <div class="overview-text">
+          <div class="model" id="model">–</div>
+          <div class="muted" id="window"></div>
+          <div class="muted" id="compactAt"></div>
+          <div class="status" id="status"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><h2 data-i18n="composition"></h2><span class="muted small" id="compositionNote"></span></header>
+        <div class="stack" id="stack"></div>
+        <ul class="legend" id="legend"></ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><h2 data-i18n="stats"></h2></header>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <h2 data-i18n="trend"></h2>
+          <div class="segmented" id="trendMode">
+            <button type="button" data-mode="total" class="active" data-i18n="total"></button>
+            <button type="button" data-mode="delta" data-i18n="delta"></button>
+          </div>
+        </header>
+        <div class="trend" id="trend"></div>
+        <div class="muted small" id="trendHint"></div>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <h2 data-i18n="browser"></h2>
+          <span class="muted small" id="browserTitle"></span>
+        </header>
+        <input type="search" id="filter" />
+        <div id="browser"></div>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><h2 data-i18n="events"></h2></header>
+        <ul class="events" id="events"></ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><h2 data-i18n="tools"></h2></header>
+        <table class="tools" id="tools"></table>
+      </section>
+
+      <p class="muted small footnote" data-i18n="footnote"></p>
+    </main>
+    <div class="empty" id="empty" hidden></div>
+    <script src="context.js"></script>
+  </body>
+</html>

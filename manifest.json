@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.zszz3.pi-context",
+  "name": "PI Context",
+  "version": "0.1.0",
+  "description": "See what the model actually receives: context usage, composition, per-request trend, compactions and every request's content, in a per-conversation work panel view.",
+  "author": "zszz3",
+  "main": "main.js",
+  "contributes": {
+    "views": [
+      {
+        "id": "context",
+        "title": {
+          "en": "Context",
+          "zh-CN": "上下文"
+        },
+        "icon": "target",
+        "entry": "views/context.html",
+        "scope": "session"
+      }
+    ],
+    "agentExtensions": ["extension/index.mjs"]
+  },
+  "permissions": [
+    "ui.view",
+    "agent.extension"
+  ],
+  "engines": {
+    "piDesktop": ">=0.24.0"
+  }
+}
