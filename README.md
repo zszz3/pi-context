@@ -9,14 +9,17 @@ model, in a work panel view bound to the conversation (`scope: "session"`).
 | --- | --- |
 | ![](docs/light-browser.png) | ![](docs/dark-top.png) |
 
-- **Window**: used tokens, context window and the automatic compaction point,
-  as reported by PI-Desktop (`ctx.getContextUsage()`).
-- **Current context**: the last request split into system prompt, tool schemas,
-  user, assistant, thinking, tool calls, tool results and images.
-- **Session**: requests, turns, provider input/output/cache-read tokens, cost.
-- **Per request**: a bar per model request (total or change), compactions marked.
-- **Context browser**: every item of a selected request, filterable, with its text.
-- **Compactions** and **tools** (calls, failures, time).
+- **Context Stats**: turns, requests, messages, tool schemas, provider input /
+  output tokens, cost, compactions, and calls per tool (failures marked).
+- **Current Context**: used tokens against the context window and the automatic
+  compaction point (`ctx.getContextUsage()`), split into system prompt, tool
+  schemas, user, assistant, thinking, tool calls, tool results and images.
+- **Token Stats**: everything sent over the conversation by category, cache hit rate.
+- **Timing Stats**: active time split into time to first token, generation, tool
+  runs and the rest; output tokens per second.
+- **Context Timeline**: one bar per model request (total or change per category),
+  turns, request duration and compactions; click a bar for the request brief.
+- **Context Browser**: every item of the selected request, filterable, with its text.
 
 ## How it works
 

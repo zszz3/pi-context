@@ -8,69 +8,71 @@
   </head>
   <body>
     <main id="app">
-      <section class="card" id="overview">
-        <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-track" cx="60" cy="60" r="50" />
-            <circle class="ring-value" id="ringValue" cx="60" cy="60" r="50" />
-            <line class="ring-mark" id="ringMark" x1="60" y1="4" x2="60" y2="18" />
-          </svg>
-          <div class="ring-label">
-            <strong id="percent">–</strong>
-            <span id="percentCaption"></span>
-          </div>
-        </div>
-        <div class="overview-text">
-          <div class="model" id="model">–</div>
-          <div class="muted" id="window"></div>
-          <div class="muted" id="compactAt"></div>
-          <div class="status" id="status"></div>
+      <section class="card" id="statsCard">
+        <header class="card-head"><span class="icon" data-icon="stats"></span><h2 data-i18n="stats"></h2><span class="meta" id="statusMeta"></span></header>
+        <div class="tiles" id="tiles"></div>
+        <div class="chips-block">
+          <div class="chips-head"><span data-i18n="toolCalls"></span><b id="toolTotal"></b></div>
+          <div class="chips" id="toolChips"></div>
         </div>
       </section>
 
       <section class="card">
-        <header class="card-head"><h2 data-i18n="composition"></h2><span class="muted small" id="compositionNote"></span></header>
-        <div class="stack" id="stack"></div>
-        <ul class="legend" id="legend"></ul>
+        <header class="card-head"><span class="icon" data-icon="gauge"></span><h2 data-i18n="current"></h2><span class="meta" id="modelMeta"></span></header>
+        <div class="usage-line">
+          <div><b id="usedTokens">–</b><span class="muted" id="windowTokens"></span></div>
+          <div><b id="usedPercent">–</b><span class="muted" data-i18n="ofContextUsed"></span></div>
+        </div>
+        <div class="usage-bar" id="usageBar"></div>
+        <div class="usage-notes muted" id="usageNotes"></div>
+        <ul class="legend" id="currentLegend"></ul>
       </section>
 
       <section class="card">
-        <header class="card-head"><h2 data-i18n="stats"></h2></header>
-        <div class="stats" id="stats"></div>
+        <header class="card-head"><span class="icon" data-icon="pie"></span><h2 data-i18n="tokenStats"></h2><span class="meta" id="cacheMeta"></span></header>
+        <div class="donut-row">
+          <div class="donut" id="tokenDonut"></div>
+          <ul class="donut-legend" id="tokenLegend"></ul>
+        </div>
       </section>
 
       <section class="card">
-        <header class="card-head">
-          <h2 data-i18n="trend"></h2>
-          <div class="segmented" id="trendMode">
-            <button type="button" data-mode="total" class="active" data-i18n="total"></button>
-            <button type="button" data-mode="delta" data-i18n="delta"></button>
+        <header class="card-head"><span class="icon" data-icon="clock"></span><h2 data-i18n="timingStats"></h2><span class="meta" id="tpsMeta"></span></header>
+        <div class="donut-row">
+          <div class="donut" id="timeDonut"></div>
+          <ul class="donut-legend" id="timeLegend"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card-head wrap">
+          <span class="icon" data-icon="timeline"></span><h2 data-i18n="timeline"></h2>
+          <div class="controls">
+            <div class="segmented" id="trendMode">
+              <button type="button" data-mode="total" class="active" data-i18n="total"></button>
+              <button type="button" data-mode="delta" data-i18n="delta"></button>
+            </div>
           </div>
         </header>
         <div class="trend" id="trend"></div>
-        <div class="muted small" id="trendHint"></div>
+        <div class="brief" id="brief"></div>
       </section>
 
       <section class="card">
-        <header class="card-head">
-          <h2 data-i18n="browser"></h2>
-          <span class="muted small" id="browserTitle"></span>
+        <header class="card-head wrap">
+          <span class="icon" data-icon="layers"></span><h2 data-i18n="browser"></h2>
+          <span class="meta" id="browserMeta"></span>
         </header>
+        <div class="browser-head">
+          <b id="browserTitle"></b>
+          <span class="muted" id="browserTotals"></span>
+        </div>
+        <div class="usage-bar thin" id="browserBar"></div>
         <input type="search" id="filter" />
         <div id="browser"></div>
       </section>
 
-      <section class="card">
-        <header class="card-head"><h2 data-i18n="events"></h2></header>
-        <ul class="events" id="events"></ul>
-      </section>
-
-      <section class="card">
-        <header class="card-head"><h2 data-i18n="tools"></h2></header>
-        <table class="tools" id="tools"></table>
-      </section>
-
-      <p class="muted small footnote" data-i18n="footnote"></p>
+      <p class="footnote" data-i18n="footnote"></p>
     </main>
     <div class="empty" id="empty" hidden></div>
     <script src="context.js"></script>

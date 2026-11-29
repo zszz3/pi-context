@@ -82,13 +82,14 @@ function loadState(sessionId) {
     turns: 0,
     running: false,
     totals: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, requests: 0 },
+    timing: { activeMs: 0, ttftMs: 0, streamMs: 0, toolMs: 0, firstTokens: 0 },
   };
   // Resume the counters a previous app run wrote, so a restart does not reset the view.
   try {
     const file = join(sessionsDir, `${safeId(sessionId)}.json`);
     if (existsSync(file)) {
       const saved = JSON.parse(readFileSync(file, "utf8"));
-      if (saved?.version === SNAPSHOT_VERSION) state = { ...state, ...saved, running: false };
+      if (saved?.version === SNAPSHOT_VERSION) state = { ...state, ...saved, timing: { ...state.timing, ...saved.timing }, running: false };
     }
   } catch {
     // A damaged snapshot starts over.
@@ -199,6 +200,7 @@ export default function piContext(pi) {
     const state = loadState(id);
     state.running = true;
     state.turns += 1;
+    state.agentStartedAt = Date.now();
     refresh(state, ctx);
     scheduleWrite(state);
   });
@@ -231,7 +233,11 @@ export default function piContext(pi) {
       delta: previous ? analysis.total - previous.total : analysis.total,
       compacted: compactedSince,
       usage: null,
+      ttftMs: null,
+      durationMs: null,
     };
+    state.requestStartedAt = row.at;
+    state.firstTokenAt = null;
     state.current = row;
     state.systemPromptTokens = analysis.categories.system;
     state.toolCount = analysis.toolCount;
@@ -254,6 +260,20 @@ export default function piContext(pi) {
     scheduleWrite(state);
   });
 
+  pi.on("message_update", (event, ctx) => {
+    if (event?.message?.role !== "assistant") return;
+    const id = sessionIdOf(ctx);
+    if (!id) return;
+    const state = states.get(id);
+    if (!state || state.firstTokenAt || !state.requestStartedAt) return;
+    state.firstTokenAt = Date.now();
+    if (state.current && state.current.ttftMs == null) {
+      state.current.ttftMs = state.firstTokenAt - state.requestStartedAt;
+      state.timing.ttftMs += state.current.ttftMs;
+      state.timing.firstTokens += 1;
+    }
+  });
+
   pi.on("message_end", (event, ctx) => {
     const message = event?.message;
     if (!message || message.role !== "assistant") return;
@@ -261,6 +281,18 @@ export default function piContext(pi) {
     if (!id) return;
     const state = loadState(id);
     refresh(state, ctx);
+    if (state.requestStartedAt && state.current && state.current.durationMs == null) {
+      const now = Date.now();
+      state.current.durationMs = now - state.requestStartedAt;
+      const first = state.firstTokenAt ?? state.requestStartedAt;
+      if (state.current.ttftMs == null) {
+        state.current.ttftMs = first - state.requestStartedAt;
+        state.timing.ttftMs += state.current.ttftMs;
+        state.timing.firstTokens += 1;
+      }
+      state.timing.streamMs += now - first;
+      state.requestStartedAt = null;
+    }
     const usage = message.usage;
     if (usage && typeof usage === "object") {
       const row = {
@@ -296,6 +328,7 @@ export default function piContext(pi) {
     const begin = event?.toolCallId ? started.get(event.toolCallId) : undefined;
     if (begin) {
       entry.ms += Date.now() - begin;
+      state.timing.toolMs += Date.now() - begin;
       started.delete(event.toolCallId);
     }
     state.tools[name] = entry;
@@ -332,6 +365,8 @@ export default function piContext(pi) {
     const id = sessionIdOf(ctx);
     if (!id) return;
     const state = loadState(id);
+    if (state.running && state.agentStartedAt) state.timing.activeMs += Date.now() - state.agentStartedAt;
+    state.agentStartedAt = null;
     state.running = false;
     refresh(state, ctx);
     scheduleWrite(state);
