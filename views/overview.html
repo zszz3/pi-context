@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="pi-plugin-chrome" content="v2" />
+    <title>Context Overview</title>
+    <link rel="stylesheet" href="context.css" />
+    <link rel="stylesheet" href="overview.css" />
+  </head>
+  <body class="page">
+    <main id="app" class="overview">
+      <header class="page-head">
+        <div>
+          <h1 data-i18n="title"></h1>
+          <p class="muted" data-i18n="subtitle"></p>
+        </div>
+        <div class="segmented" id="range">
+          <button type="button" data-days="7">7d</button>
+          <button type="button" data-days="14" class="active">14d</button>
+          <button type="button" data-days="30">30d</button>
+        </div>
+      </header>
+
+      <section class="card span-all">
+        <header class="card-head"><span class="icon" data-icon="stats"></span><h2 data-i18n="stats"></h2><span class="meta" id="statsMeta"></span></header>
+        <div class="tiles big" id="tiles"></div>
+      </section>
+
+      <section class="card span-2">
+        <header class="card-head"><span class="icon" data-icon="timeline"></span><h2 data-i18n="daily"></h2><span class="meta" id="dailyMeta"></span></header>
+        <div class="daily" id="daily"></div>
+        <ul class="inline-legend" id="dailyLegend"></ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><span class="icon" data-icon="cpu"></span><h2 data-i18n="models"></h2><span class="meta" id="modelsMeta"></span></header>
+        <div class="donut-row stacked"><div class="donut" id="modelDonut"></div><ul class="donut-legend" id="modelLegend"></ul></div>
+      </section>
+
+      <section class="card span-all">
+        <header class="card-head wrap">
+          <span class="icon" data-icon="chats"></span><h2 data-i18n="fleet"></h2>
+          <span class="count-pill" id="fleetCount"></span>
+          <div class="controls">
+            <input type="search" id="fleetFilter" class="inline-search" />
+            <div class="segmented" id="fleetSort">
+              <button type="button" data-sort="recent" class="active" data-i18n="sortRecent"></button>
+              <button type="button" data-sort="pressure" data-i18n="sortPressure"></button>
+              <button type="button" data-sort="requests" data-i18n="sortRequests"></button>
+            </div>
+          </div>
+        </header>
+        <div class="fleet-head">
+          <span data-i18n="colConversation"></span><span data-i18n="colContext"></span><span data-i18n="colTrend"></span>
+          <span class="r" data-i18n="colRequests"></span><span class="r" data-i18n="colCompactions"></span><span class="r" data-i18n="colUpdated"></span>
+        </div>
+        <div id="fleet"></div>
+      </section>
+
+      <section class="card">
+        <header class="card-head"><span class="icon" data-icon="pie"></span><h2 data-i18n="composition"></h2><span class="meta" id="compositionMeta"></span></header>
+        <div class="donut-row stacked"><div class="donut" id="compositionDonut"></div><ul class="donut-legend" id="compositionLegend"></ul></div>
+      </section>
+
+      <section class="card span-2">
+        <header class="card-head"><span class="icon" data-icon="wrench"></span><h2 data-i18n="tools"></h2><span class="meta" id="toolsMeta"></span></header>
+        <div class="bars" id="tools"></div>
+      </section>
+
+      <p class="footnote span-all" data-i18n="footnote"></p>
+    </main>
+    <div class="empty" id="empty" hidden></div>
+    <script src="shared.js"></script>
+    <script src="overview.js"></script>
+  </body>
+</html>

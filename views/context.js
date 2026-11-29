@@ -4,18 +4,9 @@
 
   const bridge = window.pluginBridge;
   const POLL_MS = 1200;
-  const CATEGORIES = ["system", "tools", "user", "assistant", "reasoning", "toolCalls", "toolResults", "images", "other"];
-  const TOOL_COLORS = ["#14b8a6", "#3b82f6", "#a855f7", "#f59e0b", "#22c55e", "#ec4899", "#6366f1", "#f97316"];
-
-  const ICONS = {
-    stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>',
-    gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
-    pie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
-    timeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-3"/></svg>',
-    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
-  };
-  const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  const {
+    CATEGORIES, PALETTE, CHEVRON, el, svg, fmt, signed, pct, dur, cost, color, deltaClass, occupancy, donut, legendItem, readAppearance, fillIcons,
+  } = window.PiContextUI;
 
   const MESSAGES = {
     en: {
@@ -26,7 +17,7 @@
       turns: "Turns", requests: "Requests", messages: "Messages", tools: "Tool Schemas", input: "Input", output: "Output",
       cacheHit: (v) => `Cache Hit ${v}`, cost: "Cost", events: "Context Events", compact: "Compact", failed: "Failed",
       running: "Running", idle: "Idle", tokensOf: (w) => `/ ${w} tokens`, autoCompact: (v) => `auto compact at ${v}`, noAutoCompact: "auto compact off",
-      free: (v) => `${v} free`, totalSent: "Total sent", activeTime: "Active Time", tps: (v) => `TPS ${v} tok/s`,
+      free: (v, p) => `${v} free (${p}%)`, reserve: (v) => `${v} kept for the reply`, totalSent: "Total sent", activeTime: "Active Time", tps: (v) => `TPS ${v} tok/s`,
       ttft: "TTFT", stream: "Generation", toolRuns: "Tool runs", overhead: "Overhead",
       calls: (n) => `${n} calls`, runs: (n) => `${n} runs`, requestsN: (n) => `${n} requests`,
       noSession: "Open a conversation to see its context.", waiting: "Waiting for the first model request in this conversation…",
@@ -47,7 +38,7 @@
       turns: "轮次", requests: "请求", messages: "消息", tools: "工具定义", input: "输入", output: "输出",
       cacheHit: (v) => `缓存命中 ${v}`, cost: "费用", events: "上下文事件", compact: "压缩", failed: "失败",
       running: "运行中", idle: "空闲", tokensOf: (w) => `/ ${w} tokens`, autoCompact: (v) => `${v} 时自动压缩`, noAutoCompact: "自动压缩未开启",
-      free: (v) => `剩余 ${v}`, totalSent: "累计发送", activeTime: "活跃时长", tps: (v) => `TPS ${v} tok/s`,
+      free: (v, p) => `剩余 ${v}（${p}%）`, reserve: (v) => `${v} 留给回复`, totalSent: "累计发送", activeTime: "活跃时长", tps: (v) => `TPS ${v} tok/s`,
       ttft: "首字延迟", stream: "生成", toolRuns: "工具执行", overhead: "其他",
       calls: (n) => `${n} 次请求`, runs: (n) => `${n} 次执行`, requestsN: (n) => `${n} 次请求`,
       noSession: "打开一个会话后查看它的上下文。", waiting: "等待这个会话的第一次模型请求…",
@@ -75,60 +66,11 @@
   let filter = "";
 
   const $ = (id) => document.getElementById(id);
-  const el = (tag, attrs = {}, children = []) => {
-    const node = document.createElement(tag);
-    for (const [key, value] of Object.entries(attrs)) {
-      if (value === undefined || value === null || value === false) continue;
-      if (key === "class") node.className = value;
-      else if (key === "text") node.textContent = value;
-      else if (key === "html") node.innerHTML = value;
-      else if (key === "style") node.style.cssText = value;
-      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
-      else node.setAttribute(key, value);
-    }
-    for (const child of children) if (child !== null && child !== undefined && child !== false) node.append(child);
-    return node;
-  };
-  const svg = (tag, attrs = {}, text) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-    if (text !== undefined) node.textContent = text;
-    return node;
-  };
-
-  const fmt = (value) => {
-    if (typeof value !== "number" || !Number.isFinite(value)) return "–";
-    const abs = Math.abs(value);
-    if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
-    if (abs >= 1000) return `${(value / 1000).toFixed(abs >= 100_000 ? 0 : 1)}k`;
-    return String(Math.round(value));
-  };
-  const signed = (value) => (value > 0 ? `+${fmt(value)}` : value < 0 ? `−${fmt(-value)}` : "0");
-  const pct = (value, total) => {
-    if (!total) return "0%";
-    const p = (value / total) * 100;
-    if (p > 0 && p < 0.1) return "<0.1%";
-    return `${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
-  };
-  const dur = (ms) => {
-    if (typeof ms !== "number" || !Number.isFinite(ms)) return "–";
-    if (ms < 1000) return `${Math.round(ms)}ms`;
-    const s = ms / 1000;
-    if (s < 60) return `${s.toFixed(s < 10 ? 1 : 0)}s`;
-    const m = Math.floor(s / 60);
-    if (m < 60) return `${m}m${String(Math.round(s % 60)).padStart(2, "0")}s`;
-    return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}m`;
-  };
   const clock = (at) => new Date(at).toLocaleTimeString(locale === "zh" ? "zh-CN" : "en", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const color = (category) => `var(--c-${category})`;
-  const deltaClass = (value) => (value > 0 ? "up" : value < 0 ? "down" : "");
 
   function applyAppearance(appearance) {
-    const base = appearance?.base === "light" || appearance?.base === "dark"
-      ? appearance.base
-      : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const { base, locale: nextLocale } = readAppearance(appearance);
     document.documentElement.dataset.theme = base;
-    const nextLocale = String(appearance?.locale ?? navigator.language ?? "en").toLowerCase().startsWith("zh") ? "zh" : "en";
     if (nextLocale !== locale) {
       locale = nextLocale;
       t = MESSAGES[locale];
@@ -166,13 +108,13 @@
       tile(fmt(snapshot.toolCount), t.tools, "var(--c-tools)"),
       tile(fmt(totals.input + totals.cacheRead), t.input),
       tile(fmt(totals.output), t.output),
-      tile(totals.cost > 0 ? `$${totals.cost.toFixed(totals.cost < 1 ? 3 : 2)}` : "–", t.cost),
+      tile(cost(totals.cost), t.cost),
       events,
     );
     const tools = Object.entries(snapshot.tools ?? {}).sort((a, b) => b[1].calls - a[1].calls);
     $("toolTotal").textContent = String(tools.reduce((sum, [, entry]) => sum + entry.calls, 0));
     $("toolChips").replaceChildren(...(tools.length ? tools.slice(0, 16).map(([name, entry], index) => el("span", { class: `chip${entry.errors ? " err" : ""}`, title: entry.errors ? `${entry.errors} failed` : "" }, [
-      el("i", { style: `background:${TOOL_COLORS[index % TOOL_COLORS.length]}` }),
+      el("i", { style: `background:${PALETTE[index % PALETTE.length]}` }),
       el("span", { text: name }),
       el("b", { text: String(entry.calls) }),
       entry.errors ? el("em", { class: "err-count", text: `✕${entry.errors}` }) : null,
@@ -183,32 +125,35 @@
   // ── Current context ─────────────────────────────────────────────────────
   function renderCurrent() {
     const current = snapshot.current;
-    const usage = snapshot.usage ?? {};
-    const contextWindow = usage.contextWindow ?? snapshot.model?.contextWindow ?? null;
-    const tokens = usage.tokens ?? current.total;
-    const percent = usage.percent ?? (contextWindow ? (tokens / contextWindow) * 100 : null);
+    const { tokens, contextWindow, safeLimit, autoCompactAt, ratio, usedPercent } = occupancy(snapshot);
     const model = snapshot.model;
     $("modelMeta").textContent = model ? [model.name || model.id, model.provider].filter(Boolean).join(" · ") : current.model ?? "";
     $("usedTokens").textContent = fmt(tokens);
     $("windowTokens").textContent = contextWindow ? t.tokensOf(fmt(contextWindow)) : "";
-    $("usedPercent").textContent = percent == null ? "–" : `${percent < 10 ? percent.toFixed(1) : Math.round(percent)}%`;
+    $("usedPercent").textContent = usedPercent == null ? "–" : `${usedPercent}%`;
 
-    // Bar: categories scaled to the real used tokens, then free space, then the reserve after the compaction point.
+    // Bar: the current request by category, scaled to the used share of the
+    // model window; free space; the reply reserve past the safe limit, and a
+    // tick where automatic compaction starts.
     const bar = $("usageBar");
     bar.replaceChildren();
-    const scale = contextWindow ? tokens / contextWindow / (current.total || 1) : 1 / (current.total || 1);
+    const scale = (ratio ?? 1) / (current.total || 1);
     for (const category of CATEGORIES) {
       const value = current.categories[category] ?? 0;
       if (value <= 0) continue;
       bar.append(el("div", { style: `width:${value * scale * 100}%;background:${color(category)}`, title: `${t.categories[category]} ≈${fmt(value)}` }));
     }
-    const compactAt = usage.autoCompactAt;
-    if (contextWindow && compactAt != null && compactAt < contextWindow) {
-      bar.append(el("div", { class: "reserve", style: `width:${(1 - compactAt / contextWindow) * 100}%`, title: t.autoCompact(fmt(compactAt)) }));
+    if (contextWindow && safeLimit != null && safeLimit < contextWindow) {
+      bar.append(el("div", { class: "reserve", style: `width:${(1 - safeLimit / contextWindow) * 100}%`, title: t.reserve(fmt(contextWindow - safeLimit)) }));
     }
+    if (contextWindow && autoCompactAt != null && autoCompactAt < contextWindow) {
+      bar.append(el("div", { class: "compact-tick", style: `left:${(autoCompactAt / contextWindow) * 100}%`, title: t.autoCompact(fmt(autoCompactAt)) }));
+    }
+    const notes = [autoCompactAt != null ? t.autoCompact(fmt(autoCompactAt)) : t.noAutoCompact];
+    if (contextWindow && safeLimit != null && safeLimit < contextWindow) notes.push(t.reserve(fmt(contextWindow - safeLimit)));
     $("usageNotes").replaceChildren(
-      el("span", { text: contextWindow ? t.free(fmt(Math.max(0, contextWindow - tokens))) : "" }),
-      el("span", { text: compactAt != null ? t.autoCompact(fmt(compactAt)) : t.noAutoCompact }),
+      el("span", { text: contextWindow ? t.free(fmt(Math.max(0, contextWindow - tokens)), 100 - usedPercent) : "" }),
+      el("span", { text: notes.join(" · ") }),
     );
     const total = current.total || 1;
     $("currentLegend").replaceChildren(...CATEGORIES.filter((category) => (current.categories[category] ?? 0) > 0).map((category) => el("li", {
@@ -225,29 +170,6 @@
   }
 
   // ── Donuts ──────────────────────────────────────────────────────────────
-  function donut(host, segments, centerValue, centerLabel) {
-    const r = 15.5;
-    const c = 2 * Math.PI * r;
-    const total = segments.reduce((sum, segment) => sum + segment.value, 0) || 1;
-    const chart = svg("svg", { viewBox: "0 0 40 40" });
-    chart.append(svg("circle", { cx: 20, cy: 20, r, fill: "none", stroke: "var(--track)", "stroke-width": 5 }));
-    let offset = 0;
-    const gap = segments.filter((segment) => segment.value > 0).length > 1 ? 0.6 : 0;
-    for (const segment of segments) {
-      if (segment.value <= 0) continue;
-      const len = (segment.value / total) * c;
-      chart.append(svg("circle", {
-        cx: 20, cy: 20, r, fill: "none", stroke: segment.color, "stroke-width": 5,
-        "stroke-dasharray": `${Math.max(len - gap, 0.3)} ${c}`, "stroke-dashoffset": -offset,
-      }));
-      offset += len;
-    }
-    host.replaceChildren(chart, el("div", { class: "center" }, [el("b", { text: centerValue }), el("span", { text: centerLabel })]));
-  }
-  const legendItem = (colorValue, name, percentText, sub) => el("li", {}, [
-    el("i", { style: `background:${colorValue}` }), el("span", { class: "name", text: name }), el("span", { class: "pct", text: percentText }), el("span", { class: "sub", text: sub }),
-  ]);
-
   function renderTokenStats() {
     const sums = Object.fromEntries(CATEGORIES.map((category) => [category, 0]));
     for (const row of snapshot.trend ?? []) for (const category of CATEGORIES) sums[category] += row.categories[category] ?? 0;
@@ -538,7 +460,7 @@
   }
 
   async function start() {
-    for (const node of document.querySelectorAll("[data-icon]")) node.innerHTML = ICONS[node.dataset.icon] ?? "";
+    fillIcons();
     if (!bridge) return applyAppearance(null);
     bridge.on("appearance:changed", applyAppearance);
     applyAppearance(await bridge.invoke("app.getAppearance").catch(() => null));

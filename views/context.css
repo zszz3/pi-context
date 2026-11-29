@@ -89,7 +89,9 @@ button { font: inherit; color: inherit; }
 .usage-bar.thin { height: 8px; margin: 2px 0 10px; }
 .usage-bar > div { height: 100%; transition: width .35s ease; }
 .usage-bar .reserve { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(245 158 11 / .28) 0 4px, rgb(245 158 11 / .08) 4px 8px); }
-.usage-notes { display: flex; justify-content: space-between; font-size: 10.5px; margin: 4px 0 8px; }
+.usage-bar .compact-tick { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--bad); opacity: .75; }
+.usage-notes { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; margin: 4px 0 8px; }
+.usage-notes span:last-child { text-align: right; }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 10px; }
 .legend li { display: flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; border-radius: 4px; padding: 1px 2px; }
 .legend li:hover { background: var(--tile); }

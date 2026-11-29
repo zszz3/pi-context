@@ -71,6 +71,7 @@ function loadState(sessionId) {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     seq: 0,
+    cwd: null,
     model: null,
     usage: null,
     systemPromptTokens: null,
@@ -143,8 +144,9 @@ function readUsage(ctx) {
     if (!usage) return null;
     return {
       tokens: typeof usage.tokens === "number" ? usage.tokens : null,
-      contextWindow: typeof usage.contextWindow === "number" ? usage.contextWindow : null,
-      percent: typeof usage.percent === "number" ? usage.percent : null,
+      // PI-Desktop reports its safe request limit here (window minus the
+      // reply reserve); the model window itself comes from `ctx.model`.
+      safeLimit: typeof usage.contextWindow === "number" ? usage.contextWindow : null,
       autoCompactAt: typeof usage.autoCompactAt === "number" ? usage.autoCompactAt : null,
     };
   } catch {
@@ -170,6 +172,7 @@ function modelOf(ctx) {
 }
 
 function refresh(state, ctx) {
+  if (typeof ctx?.cwd === "string" && ctx.cwd) state.cwd = ctx.cwd;
   const usage = readUsage(ctx);
   if (usage) state.usage = usage;
   const model = modelOf(ctx);

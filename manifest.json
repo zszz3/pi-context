@@ -3,11 +3,22 @@
   "id": "io.github.zszz3.pi-context",
   "name": "PI Context",
   "version": "0.1.0",
-  "description": "See what the model actually receives: context usage, composition, per-request trend, compactions and every request's content, in a per-conversation work panel view.",
+  "description": "See what the model actually receives: a per-conversation context view (usage, composition, per-request timeline, compactions, every request's content) and a global overview of every conversation's context and token usage.",
   "author": "zszz3",
   "main": "main.js",
   "contributes": {
     "views": [
+      {
+        "id": "overview",
+        "title": {
+          "en": "Context Overview",
+          "zh-CN": "上下文总览"
+        },
+        "icon": "server",
+        "entry": "views/overview.html",
+        "placement": "sidebar",
+        "scope": "global"
+      },
       {
         "id": "context",
         "title": {
@@ -19,11 +30,14 @@
         "scope": "session"
       }
     ],
-    "agentExtensions": ["extension/index.mjs"]
+    "agentExtensions": [
+      "extension/index.mjs"
+    ]
   },
   "permissions": [
     "ui.view",
-    "agent.extension"
+    "agent.extension",
+    "usage.read"
   ],
   "engines": {
     "piDesktop": ">=0.24.0"
