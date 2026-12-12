@@ -5,6 +5,20 @@
   "version": "0.1.0",
   "description": "See what the model actually receives: a per-conversation context view (usage, composition, per-request timeline, compactions, every request's content) and a global overview of every conversation's context and token usage.",
   "author": "zszz3",
+  "homepage": "https://github.com/zszz3/pi-context",
+  "repository": "https://github.com/zszz3/pi-context",
+  "i18n": {
+    "en": {
+      "name": "PI Context",
+      "description": "See what the model actually receives: a per-conversation context view (usage, composition, per-request timeline, compactions, every request's content) and a global overview of every conversation's context and token usage.",
+      "safetyNotes": "Runs as a trusted Agent extension outside the plugin sandbox and observes every model request of each conversation without changing it. Keeps per-conversation snapshots and the last 40 request bodies in the plugin's local data folder; reads PI-Desktop usage records. Makes no network requests."
+    },
+    "zh-CN": {
+      "name": "PI Context 上下文观察",
+      "description": "看清模型实际收到了什么：每个会话的上下文视图（用量、构成、逐次请求时间线、压缩、每次请求的完整内容），以及所有会话上下文与 Token 用量的全局总览。",
+      "safetyNotes": "作为受信任的 Agent 扩展在插件沙箱外运行，只观察每个会话发给模型的请求，不做修改。会话快照和最近 40 次请求内容保存在插件本地数据目录；读取 PI-Desktop 的用量记录。不发起任何网络请求。"
+    }
+  },
   "main": "main.js",
   "contributes": {
     "views": [

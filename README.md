@@ -59,12 +59,34 @@ The agent extension only observes; it never changes a request. Token counts per
 category are estimates from the request body; the window usage and the session
 totals come from PI-Desktop and the provider.
 
+## Install
+
+- From the PI-Desktop plugin marketplace: search for **PI Context**.
+- From a release: download `io.github.zszz3.pi-context-<version>.piplug` from
+  [GitHub Releases](https://github.com/zszz3/pi-context/releases) and install it
+  in Settings → Plugins.
+- From source: Settings → Plugins → install from folder, and pick this
+  repository.
+
+Start a new conversation (or send a message in an existing one) after
+installing; the agent extension loads with the next session and only records
+requests from then on.
+
 ## Requirements
 
-- PI-Desktop with plugin view `placement` and `scope` support.
-- Permissions `ui.view`, `agent.extension` and `usage.read`. Agent extensions are
-  trusted code, so the plugin is installed from a local folder (Settings →
-  Plugins → install from folder), not from the marketplace.
+- PI-Desktop 0.24.0 or later (plugin view `placement` and `scope`).
+- Permissions `ui.view`, `agent.extension` and `usage.read`. The agent extension
+  is trusted code that runs outside the plugin sandbox; it only observes
+  requests and makes no network requests.
+
+## Data and privacy
+
+Everything stays on your machine: one snapshot per conversation and its last 40
+request bodies, which contain the conversation text and tool output that was
+sent to the model. A marketplace or `.piplug` install keeps them in the
+plugin's data folder (`<PI-Desktop data>/plugins/data/io.github.zszz3.pi-context`),
+which PI-Desktop deletes when the plugin is uninstalled. A plugin loaded from a
+source folder writes to `<system temp>/pi-context-data` instead.
 
 ## Layout
 
@@ -77,3 +99,7 @@ totals come from PI-Desktop and the provider.
 | `views/shared.js` | Formatting, icons and charts shared by both views |
 | `views/overview.{html,css,js}` | Global overview page |
 | `views/context.{html,css,js}` | Per-conversation work panel view (no build step; English and Chinese) |
+
+## License
+
+[MIT](LICENSE)
